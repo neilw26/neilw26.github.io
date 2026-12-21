@@ -1,40 +1,50 @@
 import { useEffect, useState } from "react";
 import { SunIcon, MoonIcon } from "./ThemeIcons";
+import { PAPER, currentSeason } from "../season";
+
+/** Keeps the mobile browser's toolbar color in step with the page. */
+function applyTheme(theme: "light" | "dark") {
+  document.documentElement.setAttribute("data-theme", theme);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", PAPER[currentSeason()][theme]);
+}
 
 export default function ThemeToggle() {
-  const [isLight, setIsLight] = useState<boolean>(false);
+  const [isLight, setIsLight] = useState<boolean>(true);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-
-    if (savedTheme === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-      setIsLight(true);
-    } else {
-      document.documentElement.setAttribute("data-theme", "dark");
-      setIsLight(false);
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("theme");
+    } catch {
+      saved = null;
     }
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const light = saved ? saved === "light" : !prefersDark;
+    applyTheme(light ? "light" : "dark");
+    setIsLight(light);
   }, []);
 
   const toggleTheme = () => {
-    const newTheme = isLight ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", newTheme);
-    localStorage.setItem("theme", newTheme);
+    const next = isLight ? "dark" : "light";
+    applyTheme(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      /* storage unavailable, theme still switches for this visit */
+    }
     setIsLight(!isLight);
   };
 
   return (
-    <div className="theme-toggle-wrapper">
-
-      <button
-        className={`theme-switch ${isLight ? "light" : ""}`}
-        onClick={toggleTheme}
-        aria-label="Toggle dark and light mode"
-      >
-        <span className="switch-thumb">
-          <span className="icon">{isLight ? <SunIcon /> : <MoonIcon />}</span>
-        </span>
-      </button>
-    </div>
+    <button
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+      title={isLight ? "Lights off" : "Lights on"}
+    >
+      {isLight ? <MoonIcon /> : <SunIcon />}
+    </button>
   );
 }

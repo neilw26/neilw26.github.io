@@ -1,28 +1,34 @@
-export default function Hero() {
+import { profile } from "../data/profile";
+import { Arrow, Underline } from "./Doodles";
+import Portrait from "./Portrait";
+import type { Season } from "../season";
+
+export default function Hero({ season }: { season: Season }) {
   return (
-    <section className="hero">
-      <div className="name-row">
-        <h1 className="gradient-name">Neil Warraich</h1>
+    <section id="top" className="hero">
+      <p className="hello">hi there, I'm</p>
 
-<a
-  href="https://www.linkedin.com/in/neil-warraich"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="linkedin-link"
->
-  <img src="/linkedin.svg" alt="LinkedIn" className="linkedin-inline" />
-</a>
+      <h1 className="name">
+        <span className="name-first">
+          Neil
+          <Underline />
+        </span>{" "}
+        <span className="name-last">
+          Warraich
+          <Underline />
+        </span>
+      </h1>
 
+      <p className="lede">{profile.summary}</p>
+
+      <div className="hero-cta">
+        <a href="#work" className="cta-main">
+          see what I've made
+        </a>
+        <Arrow className="hero-arrow" />
       </div>
 
-      <h2>Full Stack Developer</h2>
-
-      <p className="skills">
-  <strong>Languages:</strong> Java · Python · SQL · JavaScript · TypeScript<br />
-  <strong>Frameworks:</strong> Spring Boot · Bootstrap · Angular · React<br />
-  <strong>Tools:</strong> Docker · MongoDB · Azure · Google Cloud Platform · AWS (S3) · Teradata · BigQuery · S4-Hana · Apache Kafka · Jira · Node.js · Jenkins · SonarQube · Firebase
-</p>
-
+      <Portrait season={season} />
     </section>
   );
 }
